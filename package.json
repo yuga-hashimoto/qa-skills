@@ -1,0 +1,28 @@
+{
+  "name": "qa-skills",
+  "version": "1.0.0",
+  "description": "Production-grade QA & Software Testing Agent Skills for Claude Code, Codex, Cursor, and Gemini CLI",
+  "type": "module",
+  "bin": {
+    "qa-skills": "./bin/install.mjs"
+  },
+  "scripts": {
+    "validate": "node scripts/validate-skills.mjs",
+    "test": "node --test test/*.test.mjs"
+  },
+  "keywords": [
+    "claude-code",
+    "agent-skills",
+    "qa",
+    "software-testing",
+    "playwright",
+    "codex",
+    "cursor",
+    "gemini-cli"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/yuga-hashimoto/qa-skills.git"
+  }
+}
