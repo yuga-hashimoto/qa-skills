@@ -1,0 +1,45 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Validate and test
+        run: |
+          npm run validate
+          npm test
+
+      - name: Package skill bundle archives
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          VER="${TAG#v}"
+          STAGE="dist/qa-skills_${VER}"
+          mkdir -p "$STAGE"
+          cp -R skills bin LICENSE README.md README.ja.md package.json "$STAGE/"
+          tar -C dist -czf "dist/qa-skills_${VER}.tar.gz" "qa-skills_${VER}"
+          (cd dist && zip -qr "qa-skills_${VER}.zip" "qa-skills_${VER}")
+          rm -rf "$STAGE"
+          (cd dist && sha256sum *.tar.gz *.zip > checksums.txt)
+          ls -lh dist/
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          gh release create "$TAG" dist/*             --title "$TAG"             --generate-notes
