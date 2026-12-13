@@ -9,21 +9,39 @@ import { fileURLToPath } from "node:url";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const BIN = path.resolve(__dirname, "..", "bin", "install.mjs");
 
-test("lists all 12 bundled skills", () => {
+test("lists all 14 bundled skills", () => {
   const out = execFileSync(process.execPath, [BIN, "--list"], { encoding: "utf8" });
-  assert.match(out, /Bundled QA Skills \(12\)/);
+  assert.match(out, /Bundled QA Skills \(14\)/);
   assert.match(out, /qa-test-design/);
-  assert.match(out, /qa-flaky-test-fixer/);
+  assert.match(out, /qa-mutation-check/);
+  assert.match(out, /qa-assertion-diff-guard/);
 });
 
 test("installs all skills to a custom destination directory", () => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "qa-skills-test-"));
   try {
     const out = execFileSync(process.execPath, [BIN, "--dest", tmp], { encoding: "utf8" });
-    assert.match(out, /Installed 12 QA skills/);
+    assert.match(out, /Installed 14 QA skills/);
     const installed = fs.readdirSync(tmp);
-    assert.equal(installed.length, 12);
+    assert.equal(installed.length, 14);
     assert.ok(fs.existsSync(path.join(tmp, "qa-pr-test-audit", "SKILL.md")));
+    assert.ok(fs.existsSync(path.join(tmp, "qa-mutation-check", "SKILL.md")));
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+test("supports selective --skill installation", () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "qa-skills-select-"));
+  try {
+    const out = execFileSync(
+      process.execPath,
+      [BIN, "--dest", tmp, "--skill", "qa-mutation-check,qa-assertion-diff-guard"],
+      { encoding: "utf8" }
+    );
+    assert.match(out, /Installed 2 QA skills/);
+    const installed = fs.readdirSync(tmp).sort();
+    assert.deepEqual(installed, ["qa-assertion-diff-guard", "qa-mutation-check"]);
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
   }
