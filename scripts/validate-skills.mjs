@@ -14,6 +14,9 @@ if (dirs.length === 0) {
   process.exit(1);
 }
 
+const NAME_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const RESERVED_NAMES = ["claude", "anthropic"];
+
 for (const d of dirs) {
   const skillPath = path.join(SKILLS_DIR, d.name, "SKILL.md");
   if (!fs.existsSync(skillPath)) {
@@ -22,21 +25,32 @@ for (const d of dirs) {
     continue;
   }
   const text = fs.readFileSync(skillPath, "utf8");
-  const match = text.match(/^---\n([\s\S]*?)\n---/);
+  const match = text.match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/);
   if (!match) {
     console.error(`Missing YAML frontmatter in ${d.name}/SKILL.md`);
     errors++;
     continue;
   }
   const fm = match[1];
+  const body = match[2].trim();
   const nameMatch = fm.match(/^name:\s*(.+)$/m);
   const descMatch = fm.match(/^description:\s*(.+)$/m);
-  if (!nameMatch || nameMatch[1].trim() !== d.name) {
+  const skillName = nameMatch ? nameMatch[1].trim() : "";
+  const desc = descMatch ? descMatch[1].trim() : "";
+
+  if (!skillName || skillName !== d.name) {
     console.error(`Frontmatter name mismatch in ${d.name}/SKILL.md`);
     errors++;
+  } else if (skillName.length > 64 || !NAME_RE.test(skillName) || RESERVED_NAMES.some((r) => skillName.includes(r))) {
+    console.error(`Invalid Agent Skills name "${skillName}" in ${d.name}/SKILL.md`);
+    errors++;
   }
-  if (!descMatch || descMatch[1].trim().length < 20) {
-    console.error(`Description missing or too short in ${d.name}/SKILL.md`);
+  if (!desc || desc.length < 20 || desc.length > 1024) {
+    console.error(`Description must be 20-1024 chars in ${d.name}/SKILL.md (got ${desc.length})`);
+    errors++;
+  }
+  if (body.length < 50) {
+    console.error(`Skill body too short in ${d.name}/SKILL.md`);
     errors++;
   }
 }

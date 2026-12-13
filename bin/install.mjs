@@ -12,10 +12,11 @@ const TARGETS = {
   codex: path.join(os.homedir(), ".codex", "skills"),
   gemini: path.join(os.homedir(), ".gemini", "skills"),
   cursor: path.join(process.cwd(), ".cursor", "skills"),
+  agents: path.join(process.cwd(), ".agents", "skills"),
 };
 
 function parseArgs(argv) {
-  const args = { agent: "claude", scope: "global", list: false, help: false, dest: null };
+  const args = { agent: "claude", scope: "global", list: false, help: false, dest: null, skills: [] };
   for (let i = 2; i < argv.length; i++) {
     const a = argv[i];
     if (a === "--list" || a === "-l") args.list = true;
@@ -23,6 +24,9 @@ function parseArgs(argv) {
     else if (a === "--project") args.scope = "project";
     else if (a === "--agent" && argv[i + 1]) args.agent = argv[++i];
     else if (a === "--dest" && argv[i + 1]) args.dest = argv[++i];
+    else if (a === "--skill" && argv[i + 1]) {
+      args.skills = args.skills.concat(argv[++i].split(",").map((s) => s.trim()).filter(Boolean));
+    }
   }
   return args;
 }
@@ -54,11 +58,12 @@ Usage:
   npx github:yuga-hashimoto/qa-skills [options]
 
 Options:
-  --agent <claude|codex|gemini|cursor|all>  Target agent (default: claude)
-  --project                                 Install into current project (.claude/skills, etc.)
-  --dest <path>                             Install into a custom directory
-  --list                                    List all bundled skills
-  --help                                    Show help
+  --agent <claude|codex|gemini|cursor|agents|all>  Target agent (default: claude)
+  --skill <name1,name2>                            Install only specific skill(s)
+  --project                                        Install into current project (.claude/skills, etc.)
+  --dest <path>                                    Install into a custom directory
+  --list                                           List all bundled skills
+  --help                                           Show help
 `);
   process.exit(0);
 }
@@ -67,6 +72,16 @@ if (args.list) {
   console.log(`Bundled QA Skills (${skills.length}):`);
   for (const s of skills) console.log(`  - ${s}`);
   process.exit(0);
+}
+
+let selected = skills;
+if (args.skills.length > 0) {
+  const unknown = args.skills.filter((s) => !skills.includes(s));
+  if (unknown.length > 0) {
+    console.error(`Unknown skill(s): ${unknown.join(", ")}. Run --list to see available skills.`);
+    process.exit(1);
+  }
+  selected = args.skills;
 }
 
 const agentList = args.agent === "all" ? Object.keys(TARGETS) : [args.agent];
@@ -78,12 +93,12 @@ for (const agent of agentList) {
     } else if (TARGETS[agent]) {
       destRoot = TARGETS[agent];
     } else {
-      console.error(`Unknown agent: ${agent}. Supported: claude, codex, gemini, cursor, all`);
+      console.error(`Unknown agent: ${agent}. Supported: claude, codex, gemini, cursor, agents, all`);
       process.exit(1);
     }
   }
-  for (const skill of skills) {
+  for (const skill of selected) {
     copyDir(path.join(SKILLS_SRC, skill), path.join(destRoot, skill));
   }
-  console.log(`Installed ${skills.length} QA skills to ${destRoot}`);
+  console.log(`Installed ${selected.length} QA skills to ${destRoot}`);
 }
