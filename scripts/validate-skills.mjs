@@ -16,6 +16,12 @@ if (dirs.length === 0) {
 
 const NAME_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const RESERVED_NAMES = ["claude", "anthropic"];
+const MAX_SKILL_LINES = 500;
+const UNSAFE_PATTERNS = [
+  { label: "pipe-to-shell remote execution", re: /\b(curl|wget)\b[^\n|]*\|\s*(sh|bash|zsh)\b/i },
+  { label: "prompt-injection override phrase", re: /\b(ignore|disregard)\s+(all\s+)?(previous|prior)\s+instructions\b/i },
+  { label: "sensitive credential path access", re: /(~\/\.ssh\/id_rsa|\/etc\/shadow)/i },
+];
 
 for (const d of dirs) {
   const skillPath = path.join(SKILLS_DIR, d.name, "SKILL.md");
@@ -25,6 +31,17 @@ for (const d of dirs) {
     continue;
   }
   const text = fs.readFileSync(skillPath, "utf8");
+  const lineCount = text.split(/\r?\n/).length;
+  if (lineCount > MAX_SKILL_LINES) {
+    console.error(`${d.name}/SKILL.md exceeds ${MAX_SKILL_LINES}-line agentskills.io budget (got ${lineCount})`);
+    errors++;
+  }
+  for (const check of UNSAFE_PATTERNS) {
+    if (check.re.test(text)) {
+      console.error(`Safety audit failed in ${d.name}/SKILL.md: detected ${check.label}`);
+      errors++;
+    }
+  }
   const match = text.match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/);
   if (!match) {
     console.error(`Missing YAML frontmatter in ${d.name}/SKILL.md`);
@@ -59,4 +76,4 @@ if (errors > 0) {
   console.error(`Validation failed with ${errors} error(s).`);
   process.exit(1);
 }
-console.log(`Validated ${dirs.length} skills successfully.`);
+console.log(`Validated ${dirs.length} skills successfully (AAIF spec + static safety audit passed).`);

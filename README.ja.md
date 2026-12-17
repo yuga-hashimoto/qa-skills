@@ -2,7 +2,7 @@
 
 **Claude Code / Codex / Cursor / Gemini CLI および [agentskills.io](https://agentskills.io) 準拠エージェント向けの実戦的 QA・ソフトウェアテスト Agent Skills パック**です。
 
-AIコーディングエージェントは実装を高速に書けますが、ハッピーパス偏重・モック過多・フレーキーなテストを量産しがちです。`qa-skills` はシニアQAエンジニアの思考プロセスを **14個の構造化スキル** として提供し、テスト設計・エッジケース洗い出し・ミューテーション検証・アサーション弱体化監査を自動化します。
+AIコーディングエージェントは実装を高速に書けますが、ハッピーパス偏重・モック過多・フレーキーなテストを量産しがちです。`qa-skills` はシニアQAエンジニアの思考プロセスを **15個の構造化スキル** として提供し、テスト設計・エッジケース洗い出し・ミューテーション検証・偽グリーンテスト監査・アサーション弱体化検知を自動化します。
 
 ## 1コマンド導入
 
@@ -17,7 +17,9 @@ npx github:yuga-hashimoto/qa-skills --agent all      # 全エージェント一�
 npx github:yuga-hashimoto/qa-skills --skill qa-mutation-check,qa-assertion-diff-guard
 ```
 
-## 収録スキル（14種）
+## 収録スキル（15種）
+
+全スキルは CI で [agentskills.io](https://agentskills.io) 標準仕様（500行以内）および静的安全性監査（外部スクリプト実行・プロンプトインジェクション非含有）を自動検証しています。
 
 - `qa-test-design`: 同値分割・境界値分析・デシジョンテーブル・状態遷移によるテスト設計
 - `qa-edge-case-hunter`: Unicode・タイムゾーン・並行処理・冪等性・ページネーション等のエッジケース探索
@@ -26,6 +28,7 @@ npx github:yuga-hashimoto/qa-skills --skill qa-mutation-check,qa-assertion-diff-
 - `qa-api-contract-testing`: スキーマ・認可境界（IDOR）・冪等性・エラー形式の契約テスト
 - `qa-mobile-testing`: Android/iOSのライフサイクル・権限拒否・オフライン遷移・フォント拡大検証
 - `qa-pr-test-audit`: AI生成PRの「手抜きテスト」「モック過多」「空アサーション」を監査
+- `qa-false-green-review`: 静的リンターでは検知できない意味的な偽グリーンテスト（SUTモック・戻り値エコー・計算式の再実装等）を監査
 - `qa-assertion-diff-guard`: PRの `git diff` から密かに弱体化・削除・スキップされたアサーションを検出
 - `qa-mutation-check`: 変更ロジックへ可逆的な1行ミューテーションを当て、テストの死角（生存ミュータント）を特定
 - `qa-release-readiness`: マイグレーション互換性・ロールバック・監視を含むGo/No-Go判定

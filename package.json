@@ -1,6 +1,6 @@
 {
   "name": "qa-skills",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Production-grade QA & Software Testing Agent Skills for Claude Code, Codex, Cursor, and Gemini CLI",
   "type": "module",
   "bin": {

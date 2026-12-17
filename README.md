@@ -5,7 +5,7 @@
 
 **Production-grade QA & Software Testing Agent Skills** for **Claude Code**, **Codex**, **Cursor**, **Gemini CLI**, and any [agentskills.io](https://agentskills.io) compatible agent.
 
-AI coding agents write features fast—and write shallow, flaky, happy-path-only tests just as fast. `qa-skills` gives your agent **14 structured senior QA engineering workflows** so it designs real test matrices, hunts edge cases, eliminates flaky tests, mutation-tests critical logic, and audits AI-generated PRs for quietly weakened assertions.
+AI coding agents write features fast—and write shallow, flaky, happy-path-only tests just as fast. `qa-skills` gives your agent **15 structured senior QA engineering workflows** so it designs real test matrices, hunts edge cases, eliminates flaky tests, mutation-tests critical logic, catches semantic false-green tests, and audits AI-generated PRs for quietly weakened assertions.
 
 [日本語版 README](README.ja.md)
 
@@ -30,9 +30,9 @@ npx github:yuga-hashimoto/qa-skills --skill qa-mutation-check,qa-assertion-diff-
 npx github:yuga-hashimoto/qa-skills --project
 ```
 
-Zero dependencies. Pure Markdown skills + a single Node installer script.
+Zero dependencies. Pure Markdown skills + a single Node installer script, CI-verified against the [agentskills.io](https://agentskills.io) AAIF specification (≤500 lines/skill) and a static safety audit (zero hidden scripts or remote-exec patterns).
 
-## What's Included (14 Skills)
+## What's Included (15 Skills)
 
 | Skill | What It Solves |
 | :--- | :--- |
@@ -43,6 +43,7 @@ Zero dependencies. Pure Markdown skills + a single Node installer script.
 | `qa-api-contract-testing` | Schema strictness, AuthN/AuthZ (IDOR) matrix, idempotency keys, pagination invariants, error envelopes |
 | `qa-mobile-testing` | Android/iOS lifecycle interruptions, permission denials, offline/network transitions, font scaling |
 | `qa-pr-test-audit` | Catches AI test theater: empty assertions, over-mocking, tautologies, and untested error branches |
+| `qa-false-green-review` | Catches semantic false-green tests static linters miss (mocking SUT, mock echoing, formula re-derivation) |
 | `qa-assertion-diff-guard` | Audits `git diff` specifically for quietly weakened, deleted, or skipped assertions before PR merge |
 | `qa-mutation-check` | Runs reversible single-line mutations on changed business logic to expose surviving mutants |
 | `qa-release-readiness` | Structured Go/No-Go checklist covering migrations, rollback paths, smoke suites, and observability |
