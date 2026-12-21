@@ -1,0 +1,12 @@
+{
+  "name": "qa-skills",
+  "version": "0.3.0",
+  "description": "16 production-grade QA & software testing Agent Skills for Claude Code, Codex, Cursor, and Gemini CLI.",
+  "author": {
+    "name": "Yuga Hashimoto",
+    "url": "https://github.com/yuga-hashimoto"
+  },
+  "repository": "https://github.com/yuga-hashimoto/qa-skills",
+  "license": "MIT",
+  "keywords": ["qa", "testing", "playwright", "mutation-testing", "llm-eval", "agent-skills"]
+}
