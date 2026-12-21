@@ -72,8 +72,29 @@ for (const d of dirs) {
   }
 }
 
+const ROOT_DIR = path.resolve(__dirname, "..");
+const pkg = JSON.parse(fs.readFileSync(path.join(ROOT_DIR, "package.json"), "utf8"));
+const pluginJsonPath = path.join(ROOT_DIR, ".claude-plugin", "plugin.json");
+const marketJsonPath = path.join(ROOT_DIR, ".claude-plugin", "marketplace.json");
+if (!fs.existsSync(pluginJsonPath) || !fs.existsSync(marketJsonPath)) {
+  console.error("Missing .claude-plugin/plugin.json or marketplace.json");
+  errors++;
+} else {
+  const plugin = JSON.parse(fs.readFileSync(pluginJsonPath, "utf8"));
+  const market = JSON.parse(fs.readFileSync(marketJsonPath, "utf8"));
+  if (plugin.name !== pkg.name || plugin.version !== pkg.version) {
+    console.error(`plugin.json name/version mismatch with package.json (${plugin.name}@${plugin.version} vs ${pkg.name}@${pkg.version})`);
+    errors++;
+  }
+  const hasEntry = Array.isArray(market.plugins) && market.plugins.some((p) => p.name === plugin.name && p.source === "./");
+  if (!hasEntry) {
+    console.error("marketplace.json must list plugin with matching name and source './'");
+    errors++;
+  }
+}
+
 if (errors > 0) {
   console.error(`Validation failed with ${errors} error(s).`);
   process.exit(1);
 }
-console.log(`Validated ${dirs.length} skills successfully (AAIF spec + static safety audit passed).`);
+console.log(`Validated ${dirs.length} skills + Claude Code plugin manifest successfully (AAIF spec + static safety audit passed).`);

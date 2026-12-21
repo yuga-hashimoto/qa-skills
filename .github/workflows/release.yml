@@ -12,8 +12,8 @@ jobs:
   release:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
 
@@ -30,7 +30,7 @@ jobs:
           VER="${TAG#v}"
           STAGE="dist/qa-skills_${VER}"
           mkdir -p "$STAGE"
-          cp -R skills bin LICENSE README.md README.ja.md package.json "$STAGE/"
+          cp -R skills .claude-plugin bin LICENSE README.md README.ja.md package.json "$STAGE/"
           tar -C dist -czf "dist/qa-skills_${VER}.tar.gz" "qa-skills_${VER}"
           (cd dist && zip -qr "qa-skills_${VER}.zip" "qa-skills_${VER}")
           rm -rf "$STAGE"

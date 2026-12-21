@@ -1,0 +1,14 @@
+{
+  "name": "qa-skills",
+  "owner": {
+    "name": "Yuga Hashimoto",
+    "url": "https://github.com/yuga-hashimoto"
+  },
+  "plugins": [
+    {
+      "name": "qa-skills",
+      "source": "./",
+      "description": "16 production-grade QA & software testing Agent Skills (test design, edge cases, flaky fixer, Playwright E2E, false-green review, mutation check, LLM eval design, and more)."
+    }
+  ]
+}
